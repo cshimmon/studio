@@ -59,6 +59,7 @@ R.init=()=>{
   N.split=ac.createChannelSplitter(2);master.connect(N.split);N.anL=an();N.anR=an();N.split.connect(N.anL,0);N.split.connect(N.anR,1);
   R.nodes=N;
   R.units.filter(u=>!u.fx).forEach(attach);R.units.filter(u=>u.fx).forEach(attach);
+  R.rewire();
   return ac;
 };
 R.ctx=()=>ac;
@@ -122,7 +123,7 @@ function create(type,data){
   let st=data?data.state:null;
   if(!st&&R.legacy&&R.legacy[type]){st=R.legacy[type];delete R.legacy[type]}
   u.load(st);R.units.push(u);
-  if(ac)attach(u);
+  if(ac){attach(u);R.rewire()}
   return u;
 }
 R.addNew=(type,i)=>{

@@ -37,11 +37,11 @@ R.defType({type:'pcf',single:true,fx:true,meta:{name:'SWEEP PF-16',sub:'Pattern 
     host.innerHTML=`<div class="ear"></div><div class="face">
       <div class="brand"><div><b>SWEEP</b><small>PF-16 Pattern filter</small></div></div>
       <div class="pfsteps" aria-label="Filter steps: drag up and down">${Array.from({length:16},(_,i)=>`<span class="pfb" data-i="${i}"><i></i></span>`).join('')}</div>
-      <label class="fsel">Insert on <select data-tg aria-label="Where the filter is inserted"></select></label>
-      <label class="fsel">Shape <select data-shape><option value="">Pick</option>${Object.keys(SHAPES).map(k=>`<option>${k}</option>`).join('')}</select></label>
+      <div class="pfcol"><label class="fsel">Insert on <select data-tg aria-label="Where the filter is inserted"></select></label>
+      <label class="fsel">Shape <select data-shape><option value="">Pick</option>${Object.keys(SHAPES).map(k=>`<option>${k}</option>`).join('')}</select></label></div>
       <div class="dk"></div></div><div class="ear"></div>`;
     const dk=host.querySelector('.dk');
-    [['depth','Depth',70],['res','Resonance',55],['mode','Mode',0,{min:0,max:2,fmt:v=>MODES[v]}],['glide','Glide',30],['mix','Mix',100]].forEach(([k,lab,def,x])=>knobs.push({k:R.knob(dk,Object.assign({label:lab,aria:'Filter '+lab.toLowerCase(),value:S()[k],def,size:30,onInput:v=>{S()[k]=v;apply()}},x||{})),f:()=>S()[k]}));
+    [['depth','Depth',70],['res','Resonance',55],['mode','Mode',0,{min:0,max:2,fmt:v=>MODES[v]}],['glide','Glide',30],['mix','Mix',100]].forEach(([k,lab,def,x])=>knobs.push({k:R.knob(dk,Object.assign({label:lab,aria:'Filter '+lab.toLowerCase(),value:S()[k],def,size:30,onInput:v=>{S()[k]=v;apply()}},x||{},{size:30})),f:()=>S()[k]}));
     bars=[...host.querySelectorAll('.pfb')];const box=host.querySelector('.pfsteps');let drag=false;
     const setAt=e=>{const b=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.pfb');if(!b||!box.contains(b))return;const r=b.getBoundingClientRect();S().steps[+b.dataset.i]=Math.round(Math.max(0,Math.min(1,(r.bottom-e.clientY)/r.height))*100);paint()};
     box.addEventListener('pointerdown',e=>{e.preventDefault();R.remember();drag=true;box.setPointerCapture(e.pointerId);setAt(e)});

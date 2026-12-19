@@ -545,3 +545,28 @@ html{scroll-padding-top:calc(var(--hh,90px) + 12px)}
 #play[aria-pressed=true]{background:linear-gradient(#9dffb0,#5fdc7c);box-shadow:0 3px 0 #2d8a45,0 0 18px #7dff9a77}
 #play[aria-pressed=true] svg{fill:#0c3a18}
 #stopb svg{fill:#b3261e}
+
+/* 1U layout fixes */
+.u1 .face{gap:16px!important}
+.u1 .face .brand{flex:none}
+.u1 .face .brand b{white-space:nowrap}
+.u1 .face .brand small{white-space:nowrap}
+.pfcol{display:grid;gap:6px;flex:none}
+.pfcol .fsel{justify-content:space-between}
+.pfcol select{width:170px;min-height:34px!important}
+.t-pcf .pfsteps{flex:none}
+.t-pcf .dk{flex:1;gap:12px;min-width:0;justify-content:space-evenly}
+.t-pcf .dk .kw span{white-space:nowrap}
+.mini.u1 b{white-space:nowrap;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mini.u1{grid-template-columns:minmax(0,auto) 1fr auto}
+.t-pcf .pfsteps{grid-template-columns:repeat(16,11px);gap:3px}
+.pfcol select{width:150px}
+.t-pcf .dk{flex:none;gap:6px}
+.t-pcf .dk .kw,.t-delay .dk .kw,.t-reverb .hk .kw,.t-grit .dk .kw{flex:none;width:58px}
+.mini.u1{height:46px;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-content:space-between;row-gap:4px}
+.mini.u1 b{grid-column:1/-1;font-size:13px;overflow:visible;text-overflow:clip}
+.mini.u1 .mlcd{width:46px;height:10px}
+.t-pcf .pfsteps{grid-template-columns:repeat(16,10px);gap:2px;padding:4px 6px}
+.pfcol select{width:132px}
+.t-pcf .dk .kw{width:52px}
+.t-pcf .brand small{white-space:normal;max-width:110px}
