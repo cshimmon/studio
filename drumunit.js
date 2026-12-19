@@ -81,7 +81,7 @@ U.mount=host=>{
   const steps=host.querySelector('.steps');
   const paint=b=>{const id=S().sel,s=+b.dataset.s;cur()[id][s]=painting;b.classList.toggle('on',!!painting);if(painting)audition(id)};
   steps.addEventListener('pointerdown',e=>{const b=e.target.closest('.stp');if(!b)return;e.preventDefault();R.remember();const cv=cur()[S().sel][b.dataset.s];
-    if(e.shiftKey&&S().sel!=='ac'){cur()[S().sel][b.dataset.s]=cv===2?1:2;render();R.save();if(cv!==2)audition(S().sel);return}
+    if((e.shiftKey||R.shift)&&S().sel!=='ac'){cur()[S().sel][b.dataset.s]=cv===2?1:2;render();R.save();if(cv!==2)audition(S().sel);return}
     painting=cv?0:1;paint(b)});
   steps.addEventListener('pointerover',e=>{if(painting===null)return;const b=e.target.closest('.stp');if(b)paint(b)});
   addEventListener('pointerup',()=>{if(painting!==null&&el.isConnected){painting=null;render();R.save()}});
@@ -90,7 +90,7 @@ U.mount=host=>{
   host.addEventListener('click',e=>{
     const i=e.target.closest('[data-i]');
     if(i){const id=i.dataset.i;
-      if(e.shiftKey&&id!=='ac')S().p[id].m^=1;
+      if((e.shiftKey||R.shift)&&id!=='ac')S().p[id].m^=1;
       else{S().sel=id;if(e.detail)audition(id)}
       render();R.save();return}
     const pt=e.target.closest('[data-pt]');

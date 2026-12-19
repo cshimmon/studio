@@ -8,6 +8,8 @@ Every sound is synthesised live with the Web Audio API. There are no samples to 
 
 ## Running it
 
+On a phone, turn it sideways: a touch-friendly layout switches on automatically.
+
 Open `index.html` in a modern browser (Chrome, Edge, Firefox or Safari), or serve the folder with any static host such as GitHub Pages. No build step.
 
 ## What's in the rack
@@ -38,6 +40,7 @@ Plus song mode, automation recording, saved sessions, MP3 export, MIDI input (Ch
 | `squelch1.js`, `synths.js` | Bass and poly synths |
 | `console6.js` | Mixing desk |
 | `longtail.js`, `halo.js`, `squash.js`, `fx2.js` | Effects |
+| `mobile.js` | Phone mode: sideways prompt, compact bar, gear drawer, unit tabs, touch sliders |
 | `rack.css` | All styling |
 
 Patterns, sessions and loaded samples are kept in your own browser's storage.

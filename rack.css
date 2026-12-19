@@ -585,3 +585,64 @@ section.u1>.face{min-height:104px}
 .u1 .ear .minb{width:26px;height:22px;font-size:15px}
 .tapecol .tape{top:18px}
 .u1 .tapecol .tape{top:8px}
+
+/* ================= phone mode: only when html.mob is set ================= */
+.mobonly{display:none}
+html.mob .mobonly{display:flex}
+html.mob body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+html.mob button,html.mob .knob,html.mob .stp,html.mob .ns{touch-action:manipulation}
+html.mob .knob{touch-action:none}
+/* compact top bar */
+html.mob .topbar .hdr{padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));gap:8px;flex-wrap:nowrap}
+html.mob .logo b{font-size:20px}
+html.mob .logo span{display:none}
+html.mob .tp{padding:4px 6px;gap:6px;background:none;border:0;margin-left:auto}
+html.mob .tpk,html.mob #undo,html.mob #resetb,html.mob #turn,html.mob #sessb,html.mob #midib,html.mob #helpb{display:none}
+html.mob .tbtn{width:58px;height:44px}
+html.mob .tempo{font-size:22px;min-width:0;padding:4px 8px;cursor:pointer}
+html.mob .mright{gap:6px}
+.mbtn2{min-height:44px;min-width:56px;padding:0 12px;border-radius:8px;border:1px solid #3a3c42;background:#232429;font-weight:800;font-size:14px}
+.mbtn2[aria-pressed=true]{background:#ffd23a;color:#1b1c1f;border-color:#ffd23a}
+/* unit tabs under the bar */
+.utabs{gap:6px;overflow-x:auto;padding:0 10px 8px;scrollbar-width:none}
+.utabs::-webkit-scrollbar{display:none}
+.utab{flex:none;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #3a3c42;background:#1c1d21;font:400 14px 'Permanent Marker',Archivo,sans-serif;white-space:nowrap}
+/* song bar becomes a pop-up panel */
+html.mob .songbar{display:none}
+html.mob body.songopen .songbar{display:flex;position:fixed;left:8px;right:8px;top:calc(var(--hh,90px) + 6px);z-index:30;max-height:calc(100vh - var(--hh,90px) - 20px);overflow:auto;border-radius:12px;border:1px solid #33353b;box-shadow:0 20px 40px #000c}
+.mclose{order:9;margin-left:auto}
+/* shelf becomes a drawer */
+html.mob .studio{grid-template-columns:minmax(0,1fr);padding:0 6px}
+html.mob .shelf{position:fixed;left:0;top:var(--hh,90px);bottom:0;width:min(280px,80vw);max-height:none;z-index:25;border-radius:0 12px 12px 0;transform:translateX(-105%);transition:transform .2s;background:#17181c}
+html.mob .shelf.open{transform:none}
+.drawerbg{position:fixed;inset:0;z-index:24;background:#0008;display:none!important}
+html.mob .drawerbg.on{display:block!important}
+/* scale the rack to fit the screen */
+html.mob .stage{zoom:var(--rz,1)}
+html.mob main.scroll{overflow-x:hidden}
+/* touch slider sheet */
+.tks{position:fixed;inset:0;z-index:60;background:#0007;display:flex;align-items:flex-end;justify-content:center}
+.tks[hidden]{display:none}
+.tkbox{width:min(560px,100%);background:#1b1c20;border:1px solid #33353b;border-radius:14px 14px 0 0;padding:14px 18px max(14px,env(safe-area-inset-bottom))}
+.tkh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:16px;margin-bottom:6px}
+.tkh span{font:22px 'Share Tech Mono',monospace;color:var(--lcdt)}
+#tkr{width:100%;height:44px;accent-color:#7dff9a}
+.tkb{display:flex;justify-content:flex-end;gap:8px}
+/* menu sheet */
+.msheet{width:min(620px,100%)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.mknobs{display:flex;gap:26px;justify-content:center}
+/* portrait: ask to turn sideways */
+.turnme{position:fixed;inset:0;z-index:80;background:#0c0d0f;align-items:center;justify-content:center;text-align:center;padding:24px;display:none!important}
+.turnme svg{width:96px;height:96px;fill:none;stroke:#7dff9a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:tilt 2.4s ease-in-out infinite}
+.turnme h2{font:900 30px/1.1 Archivo,sans-serif;margin:14px 0 8px}
+.turnme p{color:#c9ccd2;font-size:16px;margin:0 0 18px}
+@keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){html.mob .turnme{display:flex!important}}
+html.mob .modal .mbox{max-height:calc(100vh - 20px)}
+
+html.mob .logo{display:none}
+html.mob .utabs{flex:1;min-width:0;padding:0;align-items:center}
+html.mob .tp{margin-left:0;flex:none}
+.mbtn2{display:inline-flex;align-items:center;justify-content:center;flex:none}
+html.mob .utabs .hint{white-space:nowrap}

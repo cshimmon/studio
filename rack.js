@@ -375,9 +375,12 @@ R.knob=(host,o)=>{
   };
   R.ctls[ckey]=x=>set(x,'auto');
   let y0=null,v0=0;
-  k.addEventListener('pointerdown',e=>{e.preventDefault();k.setPointerCapture(e.pointerId);y0=e.clientY;v0=v;k.focus()});
-  k.addEventListener('pointermove',e=>{if(y0===null)return;set(v0+(y0-e.clientY)*(max-min)/(e.shiftKey?600:160),true)});
+  let moved=0;
+  k.addEventListener('pointerdown',e=>{e.preventDefault();k.setPointerCapture(e.pointerId);y0=e.clientY;v0=v;moved=0;k.focus()});
+  k.addEventListener('pointermove',e=>{if(y0===null)return;moved=Math.max(moved,Math.abs(y0-e.clientY));set(v0+(y0-e.clientY)*(max-min)/(e.shiftKey?600:160),true)});
   const end=()=>{if(y0!==null){y0=null;R.save()}};
+  /* on a phone, a tap (not a drag) opens a big slider for this knob */
+  k.addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&moved<5&&R.touchKnob)R.touchKnob({label:o.aria||o.label||'',min,max,def,fmt:o.fmt,get:()=>v,set:x=>set(x,true)})});
   k.addEventListener('pointerup',end);k.addEventListener('pointercancel',end);
   k.addEventListener('wheel',e=>{e.preventDefault();set(v-Math.sign(e.deltaY)*Math.max(1,(max-min)/50),true);R.save()},{passive:false});
   k.addEventListener('dblclick',()=>{set(def,true);R.save()});

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shimmonics</title>
 <meta name="claude:search" content="Shimmonics, a virtual studio rack in the browser. Drag drum machines, bass and poly synths, a sampler, a mixing desk and effects from a shelf into a rack, program patterns and songs, and turn the rack round to see and patch the cables. Sounds are synthesised live. Also known as a groovebox, drum machine, rack synth or online music studio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -95,11 +95,12 @@
 <script src="fx2.js"></script>
 <script src="rear.js"></script>
 <script src="studio.js"></script>
+<script src="mobile.js"></script>
 <script>
 {
 const R=Rack,$=i=>document.getElementById(i);
 R.onBoot=()=>{
-  R.initRear();R.initStudio();
+  R.initRear();R.initStudio();R.initMobile();
   const tk=$('tpk');
   R.knob(tk,{label:'Tempo',min:60,max:200,value:R.bpm,def:124,size:40,onInput:v=>{R.bpm=v;$('bpmv').textContent=v;R.units.forEach(u=>u.onTempo&&u.onTempo())}});
   R.knob(tk,{label:'Swing',min:0,max:60,value:R.swing,def:0,size:40,fmt:v=>v+'%',onInput:v=>R.swing=v});
