@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shimmonics</title>
+<meta name="claude:search" content="Shimmonics, a virtual studio rack in the browser. Drag drum machines, bass and poly synths, a sampler, a mixing desk and effects from a shelf into a rack, program patterns and songs, and turn the rack round to see and patch the cables. Sounds are synthesised live. Also known as a groovebox, drum machine, rack synth or online music studio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Share+Tech+Mono&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="rack.css">
+</head>
+<body>
+<div class="topbar" id="topbar"><header class="hdr">
+  <div class="logo"><b>Shimmonics</b><span>A virtual studio by Craig Shimmon</span></div>
+  <div class="tp">
+    <div class="tbtns"><button id="play" class="tbtn" aria-pressed="false" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><span>Play</span></button>
+    <button id="stopb" class="tbtn" aria-label="Stop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/></svg><span>Stop</span></button></div>
+    <div class="lcd tempo"><span id="bpmv">124</span><small>BPM</small></div>
+    <div id="tpk" class="tpk"></div>
+    <button id="undo" class="pill">Undo</button>
+    <button id="resetb" class="pill">Reset</button>
+    <button id="turn" class="pill" aria-pressed="false">Rear view</button>
+    <button id="sessb" class="pill">Session</button>
+    <button id="midib" class="pill" aria-pressed="false" title="Play the unit you last clicked from a MIDI keyboard">MIDI</button>
+    <button id="helpb" class="pill">Help</button>
+  </div>
+</header></div>
+<section class="songbar" id="songbar" aria-label="Song and automation"></section>
+<div class="studio">
+  <aside class="shelf" id="shelf" aria-label="Equipment shelf">
+    <h2>Equipment</h2>
+    <p>Drag a unit into the rack. Drag it back here to take it out.</p>
+    <div class="cards"></div>
+  </aside>
+  <main class="scroll flipwrap"><div class="stage" id="stage"><div class="rack" id="rack"></div></div></main>
+</div>
+<div class="modal" id="helpm" hidden role="dialog" aria-modal="true" aria-labelledby="helpt"><div class="mbox">
+  <div class="mhead"><h2 id="helpt">How it works</h2><button class="pill" data-close>Close</button></div>
+  <div class="help">
+  <span><b>Rack:</b> drag units in from the shelf, drag them by their side rails to reorder, or use the arrow buttons. Click the tape on the right of a unit to rename it, or the minus button above it to fold the unit down to a slim bar (Expand, or double-click the bar, to open it again); the desk channel follows. Add as many drum and bass units as you like. The rocker switch turns a unit on and off, and the red mains switch on the power conditioner kills the whole rack.</span>
+  <span><b>Console-6:</b> a channel appears for each unit you add, named from its tape, with EQ, an Aux 1 send, pan, mute, solo and a fader. The master strip has the Aux 1 return, master fader and stereo meters. With the desk out of the rack, everything plays flat.</span>
+  <span><b>Longtail D-1:</b> a tempo-synced delay fed from Aux 1 on the desk. <b>Halo R-8:</b> a reverb on Aux 2 with eight presets; step through them with the arrow buttons. <b>Squash BC-2:</b> a compressor across the whole mix bus, with a gain reduction meter.</span>
+  <span><b>Rear view:</b> press Tab (or the Rear view button) to turn the rack round to show the back panels, power leads and jack leads. Brush the cables to swing them. To re-patch, drag the desk end of an instrument lead to another line input (or off into space to unplug it), or drag a send effect's lead between Aux 1 and Aux 2. Drag from an empty output to plug it back in.</span>
+  <span><b>Inserts:</b> Sweep PF-16 (a 16-step pattern filter; drag the bars to draw the sweep) and Grit D-1 (distortion) each have an Insert on menu: the master, after its fader, or any desk channel, before its EQ. A channel with an insert shows INS on its name. Units on the same insert chain in rack order. On the back, drag an insert lead to another channel's Insert jack or the Master insert. The Squash compressor sits on the bus insert. <b>Spectra SA-31:</b> a 31-band analyser of the mix.</span>
+  <span><b>Song mode:</b> set up the patterns you want, press Add bar, change patterns, add another bar and so on. Click a bar to edit it: click a unit's pattern to cycle it, or set it to Mute. Turn on Song mode and press Play.</span>
+  <span><b>Automation:</b> press Record moves, play, and turn knobs and faders. Your moves loop over the length you pick and play back until you clear them.</span>
+  <span><b>Session:</b> save named sessions in this browser, save or open a session file, copy a session code to share, and record the rack to an MP3.</span>
+  <span><b>Keys 1 to 9:</b> mute and unmute desk channels. <b>MIDI:</b> press it, then play the unit you last clicked from a MIDI keyboard (Chrome or Edge).</span>
+  <span><b>Knobs:</b> drag up or down, hold Shift for fine moves, double-click to reset.</span>
+  <span><b>Thump-16 and Boom-8:</b> choose a drum with the buttons under the steps, then click or drag across steps. Shift-click a drum to mute it, and Shift-click a step for a flam. Shuffle swings the selected drum's off-beats by the Shuffle knob, and Length sets the pattern length (try 12 for a triplet feel). Alt-click a pattern letter to copy the current pattern there. Pattern changes while playing wait for the bar.</span>
+  <span><b>Atlas W-1, Hydra VX and Tide P-6:</b> polysynths with patches (step through them with the arrows). Pick a step, play a key, then Chord to stack a chord on it; Tie holds into the next step. Keys as Squelch-1, plus C chord, V tie, B accent.</span>
+  <span><b>Snapshot S-12:</b> load or drop an audio file, then play it from 8 pads, chopped into slices or pitched across the pads.</span>
+  <span><b>Squelch-1:</b> click a step, then a key (or A W S E D F T G Y H U J K). Z and X set the octave, C accent, V slide, Backspace rest, arrows move.</span>
+  <span><b>Everywhere:</b> Space plays and stops, Ctrl Z undoes, and Reset empties the whole rack (Undo puts it back). Your patterns save in this browser.</span>
+</div>
+  <p class="mfoot"><button class="linkb" id="aboutb">About Shimmonics</button></p>
+</div></div>
+<div class="modal" id="sessm" hidden role="dialog" aria-modal="true" aria-labelledby="sesst"><div class="mbox">
+  <div class="mhead"><h2 id="sesst">Session</h2><button class="pill" data-close>Close</button></div>
+  <div class="srow"><input id="sessname" class="txt" placeholder="Session name" maxlength="40" aria-label="Session name"><button class="pill" id="sesssave">Save in this browser</button><button class="pill" id="sessnew">New empty rack</button></div>
+  <ul class="slist" id="sesslist"></ul>
+  <h3>Share or back up</h3>
+  <div class="srow"><button class="pill" id="sessexp">Save session file</button><label class="pill filep"><input type="file" id="sessimp" accept=".json,application/json" hidden>Open session file</label><button class="pill" id="sesscopy">Copy session code</button></div>
+  <div class="srow"><textarea id="sesscode" class="txt" rows="2" placeholder="Paste a session code here" aria-label="Session code"></textarea><button class="pill" id="sesspaste">Load code</button></div>
+  <h3>Export audio</h3>
+  <div class="srow"><label class="fsel">Length <select id="reclen"><option value="1">1 bar</option><option value="2">2 bars</option><option value="4" selected>4 bars</option><option value="8">8 bars</option><option value="16">16 bars</option><option value="song">The song</option></select></label><button class="pill rec" id="recbtn">Record MP3</button><span class="hint" id="recstat">Plays the rack in real time and saves the result as an MP3.</span></div>
+  <p class="hint" id="sessmsg" role="status"></p>
+</div></div>
+<div class="modal" id="resetm" hidden role="dialog" aria-modal="true" aria-labelledby="resett"><div class="mbox small">
+  <h2 id="resett">Empty the rack?</h2>
+  <p>This takes every unit out of the rack, along with its patterns, the song, automation and patching. Undo brings it all back, or save a session first to keep a copy.</p>
+  <div class="srow"><button class="pill" data-close>Cancel</button><button class="pill danger" id="resetgo">Empty the rack</button></div>
+</div></div>
+<div class="modal" id="introm" hidden role="dialog" aria-modal="true" aria-labelledby="introt"><div class="mbox intro">
+  <h2 id="introt">Welcome to Shimmonics</h2>
+  <p>Music technology is a passion of mine, and I wanted something I could play with when I have five minutes spare.</p>
+  <p>I also wanted something I could share with people who might not have access to music software or a high-end computer. Everything here runs in your browser, and every sound is made live, from scratch.</p>
+  <p>Drag some gear from the shelf into the rack, press Play and see what happens. The Help button at the top explains the rest.</p>
+  <p class="sig">Enjoy, have a play.<br><span>Craig</span></p>
+  <button class="big" data-close>Let's play</button>
+</div></div>
+<script src="rack.js"></script>
+<script src="drumunit.js"></script>
+<script src="thump16.js"></script>
+<script src="squelch1.js"></script>
+<script src="boom8.js"></script>
+<script src="clockwork.js"></script>
+<script src="snapshot.js"></script>
+<script src="synthunit.js"></script>
+<script src="synths.js"></script>
+<script src="console6.js"></script>
+<script src="longtail.js"></script>
+<script src="squash.js"></script>
+<script src="halo.js"></script>
+<script src="fx2.js"></script>
+<script src="rear.js"></script>
+<script src="studio.js"></script>
+<script>
+{
+const R=Rack,$=i=>document.getElementById(i);
+R.onBoot=()=>{
+  R.initRear();R.initStudio();
+  const tk=$('tpk');
+  R.knob(tk,{label:'Tempo',min:60,max:200,value:R.bpm,def:124,size:40,onInput:v=>{R.bpm=v;$('bpmv').textContent=v;R.units.forEach(u=>u.onTempo&&u.onTempo())}});
+  R.knob(tk,{label:'Swing',min:0,max:60,value:R.swing,def:0,size:40,fmt:v=>v+'%',onInput:v=>R.swing=v});
+  R.knob(tk,{label:'Master',value:R.vol,def:80,size:40,onInput:v=>R.setVol(v)});
+  $('bpmv').textContent=R.bpm;
+};
+R.onTransport=()=>{$('play').setAttribute('aria-pressed',R.playing);$('play').querySelector('span').textContent=R.playing?'Playing':'Play'};
+new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('topbar').offsetHeight+'px')).observe($('topbar'));
+$('play').addEventListener('click',()=>R.start());
+$('stopb').addEventListener('click',()=>R.stop());
+$('undo').addEventListener('click',()=>R.undo());
+$('turn').addEventListener('click',()=>R.flip());
+const openM=id=>{const m=$(id);m.hidden=false;m.querySelector('[data-close]').focus()};
+const closeM=m=>{m.hidden=true;if(m.id==='introm')try{localStorage.setItem('shimmonics-welcomed','1')}catch(e){}};
+document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))closeM(m)})});
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal:not([hidden])').forEach(closeM)});
+$('helpb').addEventListener('click',()=>openM('helpm'));
+$('resetb').addEventListener('click',()=>openM('resetm'));
+$('resetgo').addEventListener('click',()=>{closeM($('resetm'));R.reset()});
+$('aboutb').addEventListener('click',()=>{closeM($('helpm'));openM('introm')});
+let seen=null;try{seen=localStorage.getItem('shimmonics-welcomed')}catch(e){}
+if(!seen)openM('introm');
+R.onFlip=b=>{$('turn').setAttribute('aria-pressed',b);$('turn').textContent=b?'Front view':'Rear view';document.body.classList.toggle('rearmode',b)};
+addEventListener('keydown',e=>{
+  if(e.target.isContentEditable||document.querySelector('.modal:not([hidden])'))return;
+  if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();R.toggle()}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();R.undo()}
+  if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();R.flip()}
+},true);
+window.claude?.hot?.ready?window.claude.hot.ready(d=>R.boot(d)):R.boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
