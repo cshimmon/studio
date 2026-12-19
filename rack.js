@@ -5,7 +5,7 @@
 const Rack=(()=>{
 const R={types:[],units:[],bpm:124,swing:0,vol:80,playing:false,order:[],power:{},min:{},mains:true,legacy:null};
 let ac=null,master=null,noise=null,N=null,timer=null,step=0,abs=0,nextT=0,queue=[],hist=[],saveT=0,seq=0;
-let rackEl=null,shelfEl=null,line=null,blankEl=null,pcEl=null,shelfKey=null;
+let rackEl=null,shelfEl=null,line=null,blankEl=null,pcEl=null,limEl=null,shelfKey=null;
 const sec={};
 const KEY='shedrack-v1';
 const byId=id=>R.units.find(u=>u.id===id);
@@ -42,9 +42,15 @@ function attach(u){if(!u.fx)makeStrip(u);u.initAudio(ac,u.fx?master:N.strips[u.i
 R.init=()=>{
   if(ac)return ac;
   ac=new (window.AudioContext||window.webkitAudioContext)();
-  const comp=ac.createDynamicsCompressor();comp.threshold.value=-8;comp.ratio.value=3;
+  /* output stage: a fast limiter, then a soft clipper, so a busy rack can't clip the speakers */
+  const comp=ac.createDynamicsCompressor();comp.knee.value=2;comp.ratio.value=20;comp.attack.value=0.002;R.limComp=comp;
+  const trim=ac.createGain();trim.gain.value=0.92;
+  const clip=ac.createWaveShaper(),cc=new Float32Array(2048);for(let i=0;i<2048;i++){const x=(i/1023.5-1)*1.5;cc[i]=Math.tanh(x)/Math.tanh(1.5)*0.98}clip.curve=cc;
   master=ac.createGain();master.gain.value=R.mains?R.vol/100:0;
-  master.connect(comp);comp.connect(ac.destination);R.outNode=comp;
+  master.connect(comp);comp.connect(trim);trim.connect(clip);clip.connect(ac.destination);R.outNode=clip;
+  R.outAn=ac.createAnalyser();R.outAn.fftSize=2048;clip.connect(R.outAn);
+  const sp=ac.createChannelSplitter(2);clip.connect(sp);R.outL=ac.createAnalyser();R.outR=ac.createAnalyser();R.outL.fftSize=R.outR.fftSize=512;sp.connect(R.outL,0);sp.connect(R.outR,1);
+  R.limApply();
   noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
   const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   /* unit -> strip (EQ, fader, pan, aux 1 send) -> bus -> [bus insert] -> master fader -> master
@@ -63,6 +69,9 @@ R.init=()=>{
   return ac;
 };
 R.ctx=()=>ac;
+R.limS={ceil:60,rel:35,on:1};
+const limDb=v=>-(100-v)/100*18;
+R.limApply=()=>{const c=R.limComp;if(!c)return;const S=R.limS;c.threshold.value=S.on?limDb(S.ceil):0;c.ratio.value=S.on?20:1;c.release.value=0.05+S.rel/100*0.6};
 R.silent=new Set();
 R.wake=()=>{R.init();if(ac.state!=='running')ac.resume()};
 R.stepDur=()=>60/R.bpm/4;
@@ -101,12 +110,12 @@ R.setVol=v=>{R.vol=v;if(master)master.gain.value=R.mains?v/100:0};
 
 /* ---------- save and undo ---------- */
 const dump=u=>({id:u.id,type:u.type,label:u.label,state:u.state});
-R.snapshot=()=>({v:2,patch:R.patch,song:R.song,auto:R.auto,min:R.min,mains:R.mains,bpm:R.bpm,swing:R.swing,vol:R.vol,order:R.order,power:R.power,units:R.order.map(byId).filter(Boolean).map(dump)});
+R.snapshot=()=>({v:2,lim:R.limS,patch:R.patch,song:R.song,auto:R.auto,min:R.min,mains:R.mains,bpm:R.bpm,swing:R.swing,vol:R.vol,order:R.order,power:R.power,units:R.order.map(byId).filter(Boolean).map(dump)});
 R.save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(R.snapshot()))}catch(e){}},200)};
 R.remember=()=>{hist.push({k:'s',d:JSON.stringify(Object.fromEntries(R.units.map(u=>[u.id,u.state])))});if(hist.length>80)hist.shift()};
 R.undo=()=>{
   const h=hist.pop();if(!h)return;
-  if(h.k==='reset'){const S=h.snap;S.units.forEach(d=>create(d.type,d));R.order=S.order.filter(byId);R.power=S.power;R.min=S.min;R.patch=S.patch;
+  if(h.k==='reset'){const S=h.snap;S.units.forEach(d=>create(d.type,d));R.order=R.order.filter(isStatic).concat(S.order.filter(byId));R.power=S.power;R.min=S.min;R.patch=S.patch;
     if(R.song)Object.assign(R.song,S.song,{pos:0});if(R.auto)Object.assign(R.auto,S.auto);R.layout();R.onReset&&R.onReset()}
   else if(h.k==='rm'){const u=create(h.data.type,h.data);if(u){R.order.splice(Math.min(h.i,R.order.length),0,u.id);if(h.off)R.power[u.id]=false;R.layout()}}
   else{const st=JSON.parse(h.d);R.units.forEach(x=>{if(st[x.id]){x.state=st[x.id];if(sec[x.id])x.render()}})}
@@ -126,24 +135,29 @@ function create(type,data){
   if(ac){attach(u);R.rewire()}
   return u;
 }
+const STATIC='mix';
+const isStatic=id=>{const u=byId(id);return!!u&&u.type===STATIC};
+const top=()=>R.order.length&&isStatic(R.order[0])?1:0;
 R.addNew=(type,i)=>{
+  if(type===STATIC)return;i=Math.max(i,top());
   const def=typeOf(type);if(!def||(def.single&&R.hasType(type)))return;
   const u=create(type);R.order.splice(Math.max(0,Math.min(i,R.order.length)),0,u.id);
   R.layout();R.save();
 };
 R.insert=(id,i)=>{
+  if(isStatic(id))return;i=Math.max(i,top());
   const old=R.order.indexOf(id);
   if(old>-1){R.order.splice(old,1);if(old<i)i--}
   R.order.splice(Math.max(0,Math.min(i,R.order.length)),0,id);
   R.layout();R.save();
 };
-R.move=(id,d)=>{const i=R.order.indexOf(id),j=i+d;if(i<0||j<0||j>=R.order.length)return;R.order.splice(i,1);R.order.splice(j,0,id);R.layout();R.save();sec[id].querySelector(`[data-mv="${d}"]`).focus()};
-R.remove=id=>{const u=byId(id);if(!u)return;hist.push({k:'rm',data:JSON.parse(JSON.stringify(dump(u))),i:R.order.indexOf(id),off:!R.isOn(id)});drop(u);R.layout();R.save()};
+R.move=(id,d)=>{const i=R.order.indexOf(id),j=i+d;if(isStatic(id)||i<0||j<top()||j>=R.order.length)return;R.order.splice(i,1);R.order.splice(j,0,id);R.layout();R.save();sec[id].querySelector(`[data-mv="${d}"]`).focus()};
+R.remove=id=>{const u=byId(id);if(!u||isStatic(id))return;hist.push({k:'rm',data:JSON.parse(JSON.stringify(dump(u))),i:R.order.indexOf(id),off:!R.isOn(id)});drop(u);R.layout();R.save()};
 /* empty the whole rack in one go; Undo brings all of it back */
 R.reset=()=>{
   R.stop();const cl=o=>JSON.parse(JSON.stringify(o));
-  hist.push({k:'reset',snap:{units:R.order.map(byId).filter(Boolean).map(u=>cl(dump(u))),order:[...R.order],power:cl(R.power),min:cl(R.min),patch:cl(R.patch),song:cl(R.song||{}),auto:cl(R.auto||{})}});
-  [...R.order].map(byId).filter(Boolean).forEach(drop);
+  hist.push({k:'reset',snap:{units:R.order.map(byId).filter(u=>u&&!isStatic(u.id)).map(u=>cl(dump(u))),order:R.order.filter(id=>!isStatic(id)),power:cl(R.power),min:cl(R.min),patch:cl(R.patch),song:cl(R.song||{}),auto:cl(R.auto||{})}});
+  [...R.order].map(byId).filter(u=>u&&!isStatic(u.id)).forEach(drop);
   R.patch={lines:{},aux:{}};R.power={};R.min={};
   if(R.song){R.song.bars=[];R.song.on=false;R.song.sel=0}if(R.auto){R.auto.lanes={};R.auto.rec=false}
   R.layout();R.save();R.onReset&&R.onReset();
@@ -184,7 +198,9 @@ function section(u){
 function decorate(s,u){
   const ears=s.querySelectorAll(':scope>.ear'),l=ears[0];
   l.innerHTML=`<button class="eb2" data-mv="-1" aria-label="Move ${u.label} up">&uarr;</button><button class="eb2" data-mv="1" aria-label="Move ${u.label} down">&darr;</button><button class="eb2" data-rm="1" aria-label="Take ${u.label} out of the rack" title="Take out of the rack (Undo brings it back)">&times;</button>`;
+  if(u.type===STATIC){s.classList.add('fixed');l.innerHTML='';}
   ears.forEach(e=>{
+    if(u.type===STATIC)return;
     e.draggable=true;e.title='Drag to move';
     e.addEventListener('dragstart',ev=>{if(ev.target.closest('button'))return ev.preventDefault();ev.dataTransfer.setData('text/plain','move:'+u.id);ev.dataTransfer.effectAllowed='move';try{ev.dataTransfer.setDragImage(s,20,20)}catch(_){}setTimeout(()=>s.classList.add('dragging'))});
     e.addEventListener('dragend',()=>{s.classList.remove('dragging');clearLine();shelfEl&&shelfEl.classList.remove('over')});
@@ -223,7 +239,7 @@ function fitTape(t){if(!t||!t.isConnected||!t.offsetParent)return;const col=t.pa
 R.fitTapes=()=>requestAnimationFrame(()=>document.querySelectorAll('#rack .tape').forEach(fitTape));
 R.layout=()=>{
   if(!rackEl)return;
-  const key=R.order.join(),now=[...rackEl.querySelectorAll(':scope>section.unit:not(.pc)')].map(s=>s.id).join();
+  const key=R.order.join(),now=[...rackEl.querySelectorAll(':scope>section.unit:not(.pc):not(.lim)')].map(s=>s.id).join();
   if(key!==now){
     const x=scrollX,y=scrollY,f=document.activeElement;
     R.order.forEach(id=>{const u=byId(id);if(u)rackEl.insertBefore(section(u),blankEl)});
@@ -264,12 +280,12 @@ function paintMains(){
 R.setMains=on=>{R.mains=on;if(!on)R.stop();if(master)master.gain.value=on?R.vol/100:0;paintMains();R.save()};
 
 function dropIndex(y){
-  const s=[...rackEl.querySelectorAll(':scope>section.unit:not(.pc)')];
+  const s=[...rackEl.querySelectorAll(':scope>section.unit:not(.pc):not(.lim)')];
   for(let i=0;i<s.length;i++){const r=s[i].getBoundingClientRect();if(y<r.top+r.height/2)return i}
   return s.length;
 }
 function clearLine(){if(line&&line.parentNode)line.remove()}
-function showLine(i){const s=[...rackEl.querySelectorAll(':scope>section.unit:not(.pc)')];rackEl.insertBefore(line,s[i]||blankEl)}
+function showLine(i){const s=[...rackEl.querySelectorAll(':scope>section.unit:not(.pc):not(.lim)')];rackEl.insertBefore(line,s[i]||blankEl)}
 function wireRack(){
   line=document.createElement('div');line.className='dropline';
   blankEl=document.createElement('div');blankEl.className='fill';
@@ -280,7 +296,32 @@ function wireRack(){
     <div class="pco" aria-hidden="true">${Array.from({length:8},(_,i)=>`<span><i></i>${i+1}</span>`).join('')}</div>
     <div class="pcs"><button class="rocker red" role="switch" aria-label="Rack mains power"><span class="pd"><i class="o"></i><i class="i"></i></span></button><small>Mains</small></div>
   </div><div class="ear"></div>`;
-  rackEl.append(blankEl,pcEl);
+  limEl=document.createElement('section');limEl.className='unit lim u1';limEl.id='limiter';
+  limEl.innerHTML=`<div class="ear"></div><div class="face limface">
+    <div class="brand"><b>SHIMMONICS</b><small>ML-2 Master limiter</small></div>
+    <div class="lmeter"><span>Gain reduction</span><div class="lmt gr">${'<i></i>'.repeat(14)}</div></div>
+    <div class="lk"></div>
+    <button class="lon" aria-pressed="true" aria-label="Limiter on"><i></i>Limit</button>
+    <div class="lmeter"><span>Output</span><div class="lmt" data-ch="L">${'<i></i>'.repeat(14)}</div><div class="lmt" data-ch="R">${'<i></i>'.repeat(14)}</div></div>
+    <span class="lclip" title="Lights if the output gets close to clipping">Clip</span>
+  </div><div class="ear"></div>`;
+  rackEl.append(blankEl,limEl,pcEl);
+  const lk=limEl.querySelector('.lk');
+  R.knob(lk,{label:'Ceiling',aria:'Limiter ceiling',value:R.limS.ceil,def:60,size:34,fmt:v=>limDb(v).toFixed(1)+' dB',onInput:v=>{R.limS.ceil=v;R.limApply()}});
+  R.knob(lk,{label:'Release',aria:'Limiter release',value:R.limS.rel,def:35,size:34,fmt:v=>Math.round((0.05+v/100*0.6)*1000)+' ms',onInput:v=>{R.limS.rel=v;R.limApply()}});
+  const lb=limEl.querySelector('.lon');lb.setAttribute('aria-pressed',!!R.limS.on);
+  lb.addEventListener('click',()=>{R.limS.on=R.limS.on?0:1;lb.setAttribute('aria-pressed',!!R.limS.on);R.limApply();R.save()});
+  const seg=(el,n)=>[...el.querySelectorAll('i')].forEach((s,i)=>s.classList.toggle('on',i<n));
+  const gr=limEl.querySelector('.gr'),mL=limEl.querySelector('[data-ch=L]'),mR=limEl.querySelector('[data-ch=R]'),cl=limEl.querySelector('.lclip');
+  const lv={g:0,l:0,r:0};let clipT=0,idle=0;
+  (function lim(){requestAnimationFrame(lim);
+    if(!R.playing){if(idle>90)return;idle++}else idle=0;
+    const on=!!R.limComp&&R.mains,toS=p=>p<=0?0:Math.max(0,Math.min(14,(20*Math.log10(p)+42)/42*14));
+    const g=on?Math.min(14,-R.limComp.reduction):0,l=on?toS(R.peak(R.outL)):0,r=on?toS(R.peak(R.outR)):0;
+    lv.g=Math.max(g,lv.g-0.4);lv.l=Math.max(l,lv.l-0.5);lv.r=Math.max(r,lv.r-0.5);
+    seg(gr,Math.round(lv.g));seg(mL,Math.round(lv.l));seg(mR,Math.round(lv.r));
+    if(on&&(R.peak(R.outL)>0.95||R.peak(R.outR)>0.95))clipT=performance.now();cl.classList.toggle('on',performance.now()-clipT<300);
+  })();
   pcEl.querySelector('.rocker').addEventListener('click',()=>R.setMains(!R.mains));
   setInterval(()=>{if(R.mains)pcEl.querySelector('.volt').textContent=239+Math.floor(Math.random()*3)},1600);
   rackEl.addEventListener('pointerdown',e=>{const u=e.target.closest('section.unit');if(u&&!u.classList.contains('pc'))R.focus=u.id},true);
@@ -321,9 +362,9 @@ const ICON={
 const icon=c=>`<svg class="cico" viewBox="0 0 18 18" aria-hidden="true">${ICON[c]||ICON.Effects}</svg>`;
 function drawShelf(){
   const box=shelfEl.querySelector('.cards');
-  const cats=[...CATS,...new Set(R.types.map(d=>d.meta.cat||'Other').filter(c=>!CATS.includes(c)))];
+  const cats=[...CATS,...new Set(R.types.filter(d=>d.type!==STATIC).map(d=>d.meta.cat||'Other').filter(c=>!CATS.includes(c)))];
   box.innerHTML=cats.map(cat=>{
-    const ts=R.types.filter(d=>(d.meta.cat||'Other')===cat);if(!ts.length)return'';
+    const ts=R.types.filter(d=>(d.meta.cat||'Other')===cat&&d.type!==STATIC);if(!ts.length)return'';
     const inRack=R.units.filter(u=>(u.meta.cat||'Other')===cat).length;
     return`<details class="cat" name="shelfcat" data-cat="${cat}"${openCat===cat?' open':''}><summary><span>${icon(cat)}${cat}</span><small>${ts.length} unit${ts.length>1?'s':''}${inRack?` · ${inRack} in rack`:''}</small></summary><div class="catlist">${ts.map(d=>{
       const m=d.meta,n=R.units.filter(u=>u.type===d.type).length,full=d.single&&n>0;
@@ -351,6 +392,9 @@ R.boot=data=>{
     (s.units||[]).forEach(d=>create(d.type,d));
     R.order=(s.order||[]).filter(byId);R.power=s.power||{};R.min=s.min||{};
   }else if(s&&s.units)R.legacy=s.units;
+  if(s&&s.lim)Object.assign(R.limS,s.lim);
+  if(!R.hasType(STATIC))create(STATIC);
+  const d0=R.units.find(u=>u.type===STATIC).id;R.order=[d0,...R.order.filter(id=>id!==d0)];
   rackEl=document.getElementById('rack');shelfEl=document.getElementById('shelf');
   wireRack();R.layout();
   R.onBoot&&R.onBoot();

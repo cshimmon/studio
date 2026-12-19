@@ -21,7 +21,7 @@ The units are original designs, inspired by the kind of hardware found in 80s an
 | Rhythm | Thump-16 drum computer, Boom-8 rhythm box, Clockwork LD-1 digital drum computer |
 | Synths | Squelch-1 bass sequencer, Atlas W-1 workstation module, Hydra VX virtual analogue, Tide P-6 poly synth with chorus |
 | Samplers | Snapshot S-12 (load or drop your own audio file) |
-| Mixing | Console-6 mixing desk with EQ, two aux sends, inserts and a stereo master |
+| Mixing | Console-6 mixing desk (fixed at the top of the rack) with EQ, two aux sends, inserts and a stereo master, plus the ML-2 master limiter fixed at the bottom |
 | Effects | Longtail D-1 delay, Halo R-8 reverb, Squash BC-2 bus compressor, Sweep PF-16 pattern filter, Grit D-1 distortion, Spectra SA-31 spectrum analyser |
 
 Plus song mode, automation recording, saved sessions, MP3 export, MIDI input (Chrome and Edge), and a rear view with patchable cables. Press **Help** in the app for the full guide.

@@ -39,6 +39,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 R.connections=()=>{
   const C=[],units=R.order.map(R.byId).filter(Boolean),desk=units.find(u=>u.type==='mix');
   units.forEach((u,i)=>C.push(i<8?{from:u.id+':pwr',to:'pc:o'+(i+1),kind:'iec'}:{from:u.id+':pwr',to:'off:Extension',kind:'iec'}));
+  C.push({from:'lim:pwr',to:units.length<8?'pc:o'+(units.length+1):'off:Extension',kind:'iec'});
   C.push({from:'pc:mains',to:'off:To the wall',kind:'iec'});
   if(desk){
     const ds=R.deskSources();
@@ -60,7 +61,7 @@ R.connections=()=>{
     const comp=units.find(u=>u.type==='comp');
     if(comp){[['insL','inL'],['insR','inR']].forEach(([a,b])=>C.push({from:desk.id+':'+a,to:comp.id+':'+b,kind:'jack',colour:'#ff8a3d'}));
       [['outL','irL'],['outR','irR']].forEach(([a,b])=>C.push({from:comp.id+':'+a,to:desk.id+':'+b,kind:'jack',colour:'#ff8a3d'}))}
-    C.push({from:desk.id+':mainL',to:'off:To monitors',kind:'xlr'},{from:desk.id+':mainR',to:'off:To monitors',kind:'xlr'});
+    C.push({from:desk.id+':mainL',to:'lim:inL',kind:'xlr'},{from:desk.id+':mainR',to:'lim:inR',kind:'xlr'},{from:'lim:outL',to:'off:To monitors',kind:'xlr'},{from:'lim:outR',to:'off:To monitors',kind:'xlr'});
     const sp=units.find(u=>u.type==='spectra');
     if(sp)C.push({from:desk.id+':monL',to:sp.id+':inL',kind:'jack',colour:'#c9ccd1'},{from:desk.id+':monR',to:sp.id+':inR',kind:'jack',colour:'#c9ccd1'});
   }
@@ -84,6 +85,9 @@ function build(){
   rearEl.innerHTML=rows.map(el=>{
     const top=el.offsetTop,h=el.offsetHeight,st=`style="top:${top}px;height:${h}px"`;
     if(el.classList.contains('plate'))return`<div class="rrowu plate ${el.className.replace('plate','')}" ${st}></div>`;
+    if(el.classList.contains('lim'))return`<div class="rrowu u1 r-lim" ${st}><div class="ear"></div><div class="rface">
+      ${grp('',sk('iec','lim','pwr','AC in'))}${grp('Inputs',sk('xlr','lim','inL','L')+sk('xlr','lim','inR','R'))}${grp('Outputs',sk('xlr','lim','outL','L')+sk('xlr','lim','outR','R'))}
+      <div class="rlabel"><b>SHIMMONICS</b><small>ML-2 Master limiter</small></div></div><div class="ear"></div></div>`;
     if(el.classList.contains('pc'))return`<div class="rrowu" ${st}><div class="ear"></div><div class="rface pcr">
       ${grp('Mains in',sk('iec mains','pc','mains','230 V ~'))}
       ${grp('Switched outlets',Array.from({length:8},(_,i)=>sk('outlet','pc','o'+(i+1),String(i+1))).join(''),'routs')}

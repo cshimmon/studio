@@ -646,3 +646,29 @@ html.mob .utabs{flex:1;min-width:0;padding:0;align-items:center}
 html.mob .tp{margin-left:0;flex:none}
 .mbtn2{display:inline-flex;align-items:center;justify-content:center;flex:none}
 html.mob .utabs .hint{white-space:nowrap}
+
+/* fixed desk */
+.unit.fixed .ear{cursor:default}
+/* SHIMMONICS ML-2 master limiter (static) */
+.unit.lim{grid-template-columns:34px minmax(0,1fr) 30px 34px}
+.unit.lim::after{content:"";grid-column:3;background:#0f1013}
+.limface{display:flex;align-items:center;gap:22px;padding:10px 22px;min-height:84px;background:linear-gradient(180deg,#2b2d31,#1b1c1f);color:#e3e5e9;--kc:#121316;--kd:#ff8a3d;--ring:#ffffff26}
+.limface .brand b{font-size:20px}
+.limface .brand small{white-space:nowrap}
+.lmeter{display:grid;gap:4px;font-size:13px;color:#8e9198}
+.lmt{display:flex;gap:2px}
+.lmt i{width:9px;height:8px;border-radius:1px;background:#14301a}
+.lmt i.on{background:#7be37a;box-shadow:0 0 4px #7be37a}
+.lmt i:nth-child(n+10).on{background:#f2c84b;box-shadow:0 0 4px #f2c84b}
+.lmt i:nth-child(n+13).on{background:#ff4b3a;box-shadow:0 0 4px #ff4b3a}
+.lmt.gr{flex-direction:row-reverse;justify-content:flex-end}
+.lmt.gr i.on{background:#ff8a3d;box-shadow:0 0 4px #ff8a3d}
+.lk{display:flex;gap:16px}
+.lk .kw{flex:none}
+.lon{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid #55585f;background:#202125;font-weight:800;font-size:13px}
+.lon i{width:9px;height:9px;border-radius:50%;background:#3a1a0b}
+.lon[aria-pressed=true] i{background:#ff8a3d;box-shadow:0 0 8px #ff8a3d}
+.lclip{font-size:13px;font-weight:800;padding:4px 8px;border-radius:4px;background:#3a0f0b;color:#7a3a33}
+.lclip.on{background:#ff3b30;color:#fff;box-shadow:0 0 10px #ff3b30}
+.rack.dead .limface::after{content:"";position:absolute;inset:0;background:#000c;pointer-events:none}
+.limface{position:relative}
