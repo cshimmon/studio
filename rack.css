@@ -570,3 +570,18 @@ html{scroll-padding-top:calc(var(--hh,90px) + 12px)}
 .pfcol select{width:132px}
 .t-pcf .dk .kw{width:52px}
 .t-pcf .brand small{white-space:normal;max-width:110px}
+/* 1U units: enough height for the minimise button plus a readable tape label */
+section.u1>.face{min-height:104px}
+.u1 .tapecol{padding-top:6px}
+.u1 .tape{max-height:none;min-height:30px;font-size:14px;padding:6px 4px}
+.tape{text-overflow:ellipsis}
+/* keep the tape out of the layout so a long name can never stretch its unit */
+.tapecol{position:relative}
+.tapecol .tape{position:absolute;top:58px;left:50%;margin-left:0;translate:-62% 0}
+.u1 .tapecol .tape{top:34px}
+
+/* minimise lives on the right rail now */
+.ear .minb{margin:0;width:28px;height:34px;font-size:18px}
+.u1 .ear .minb{width:26px;height:22px;font-size:15px}
+.tapecol .tape{top:18px}
+.u1 .tapecol .tape{top:8px}

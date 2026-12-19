@@ -156,11 +156,11 @@ function drop(u){const id=u.id;
   if(N&&N.strips[id]){const s=N.strips[id];s.inp.disconnect();s.pan.disconnect();s.send.disconnect();s.send2.disconnect();delete N.strips[id]}
   u.destroy&&u.destroy();
 }
-R.relabel=(id,t)=>{const u=byId(id);if(!u||u.label===t)return;u.label=t;if(sec[id]){sec[id].querySelector('.mtape').textContent=t;sec[id].querySelector('.tape').textContent=t}R.units.forEach(x=>x.onLabel&&x.onLabel());R.save()};
+R.relabel=(id,t)=>{const u=byId(id);if(!u||u.label===t)return;u.label=t;if(sec[id]){sec[id].querySelector('.mtape').textContent=t;sec[id].querySelector('.tape').textContent=t;R.fitTapes()}R.units.forEach(x=>x.onLabel&&x.onLabel());R.save()};
 R.setMin=(id,b)=>{
   if(b)R.min[id]=true;else delete R.min[id];
   const s=sec[id];if(s){s.classList.toggle('min',b);const f=s.querySelector(b?'.mexp':'.minb');f&&f.focus({preventScroll:true})}
-  R.save();R.onLayout&&R.onLayout();
+  R.save();R.fitTapes();R.onLayout&&R.onLayout();
 };
 /* activity lights on minimised units */
 const abuf=new Float32Array(512);
@@ -192,9 +192,10 @@ function decorate(s,u){
   l.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.mv)R.move(u.id,+b.dataset.mv);else R.remove(u.id)});
   /* masking-tape name label */
   const tc=document.createElement('div');tc.className='tapecol';
-  tc.innerHTML=`<button class="minb" aria-label="Minimise ${u.meta.name}" title="Minimise">&minus;</button><div class="tape" spellcheck="false" role="textbox" aria-label="Name for this ${u.meta.name}" title="Click to rename"></div>`;
+  tc.innerHTML=`<div class="tape" spellcheck="false" role="textbox" aria-label="Name for this ${u.meta.name}" title="Click to rename"></div>`;
   s.insertBefore(tc,ears[1]);
-  tc.querySelector('.minb').addEventListener('click',()=>R.setMin(u.id,true));
+  ears[1].innerHTML=`<button class="eb2 minb" aria-label="Minimise ${u.meta.name}" title="Minimise">&minus;</button>`;
+  ears[1].querySelector('.minb').addEventListener('click',()=>R.setMin(u.id,true));
   /* the minimised bar */
   const mb=document.createElement('div');mb.className='mbar';mb.style.background=u.meta.face;
   mb.innerHTML=`<span class="mled" title="Activity"></span><span class="mpl" title="Power"></span><b>${u.meta.name}</b><small>${u.meta.sub}</small><span class="mtape"></span><button class="mexp" aria-label="Expand ${u.meta.name}">Expand</button>`;
@@ -213,6 +214,13 @@ function decorate(s,u){
   s.querySelector('.brand').appendChild(sw);
   sw.querySelector('.rocker').addEventListener('click',()=>R.setPower(u.id,!R.isOn(u.id)));
 }
+/* shrink a tape label's writing until it fits down the side of its unit */
+function fitTape(t){if(!t||!t.isConnected||!t.offsetParent)return;const col=t.parentElement,mb=col.querySelector('.minb');
+  t.style.fontSize='';const lim=t.closest('section').getBoundingClientRect().bottom-6;let size=parseFloat(getComputedStyle(t).fontSize)||16;
+  t.style.maxHeight='';
+  while(t.getBoundingClientRect().bottom>lim&&size>10){size-=1;t.style.fontSize=size+'px'}
+  const over=t.getBoundingClientRect().bottom-lim;if(over>0)t.style.maxHeight=Math.max(24,t.offsetHeight-over)+'px'}
+R.fitTapes=()=>requestAnimationFrame(()=>document.querySelectorAll('#rack .tape').forEach(fitTape));
 R.layout=()=>{
   if(!rackEl)return;
   const key=R.order.join(),now=[...rackEl.querySelectorAll(':scope>section.unit:not(.pc)')].map(s=>s.id).join();
@@ -228,6 +236,7 @@ R.layout=()=>{
   if(sk!==shelfKey){shelfKey=sk;drawShelf()}
   R.units.forEach(u=>u.onRack&&u.onRack());
   R.rewire();
+  R.fitTapes();
   R.onLayout&&R.onLayout();
 };
 /* insert points: 'master' (after the master fader) or a source unit id (that channel, before its EQ).
