@@ -4,11 +4,15 @@
 (()=>{
 const R=Rack;
 const CH={hf:50,mf:50,mff:45,lf:50,snd:0,a2:0,pan:50,fad:75,m:0,s:0};
-const FH=170,CAP=26,MINCH=6;
+const FH=240,CAP=46,MINCH=6;
 R.deskChannels=()=>Math.max(MINCH,R.deskSources().length);
 const db=v=>(v-50)/50*15;
-const fg=p=>p<=0?0:10**(((p-75)*0.5)/20);
-const fdb=p=>p<=0?'-inf':((p-75)*0.5>0?'+':'')+((p-75)*0.5).toFixed(1);
+/* console-style fader law: 75 is unity, +12 dB at the top, infinity at the bottom */
+const LAW=[[0,-90],[9,-50],[18,-40],[28,-30],[40,-20],[54,-10],[64,-5],[75,0],[88,6],[100,12]];
+const pdb=p=>{if(p<=0)return-Infinity;for(let i=1;i<LAW.length;i++){const[a,x]=LAW[i-1],[b,y]=LAW[i];if(p<=b)return x+(y-x)*(p-a)/(b-a)}return 12};
+const fg=p=>p<=0?0:10**(pdb(p)/20);
+const fdb=p=>{const d=pdb(p);return d===-Infinity||d<=-89?'-inf':(d>0?'+':'')+d.toFixed(1)};
+const MARKS=[[100,'12'],[88,'6'],[75,'0'],[64,'5'],[54,'10'],[40,'20'],[28,'30'],[18,'40'],[9,'50'],[0,'\u221e']];
 const posY=p=>p/100*(FH-CAP)+CAP/2;
 const meterHTML=(n,cls='')=>`<div class="mt ${cls}" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i>=n-2?'r':i>=n-5?'a':''}"></i>`).join('')}</div>`;
 
@@ -49,7 +53,7 @@ U.destroy=()=>{cancelAnimationFrame(raf);apply()};
 
 function fader(host,o){
   const w=document.createElement('div');w.className='fdw';
-  w.innerHTML=`<div class="fsc" style="height:${FH}px">${[10,0,-10,-20,-30].map(d=>`<i style="bottom:${posY(75+d*2)}px">${d>0?'+'+d:d}</i>`).join('')}</div><div class="fd" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" style="height:${FH}px"><div class="ft"></div><div class="fc${o.red?' red':''}"></div></div>`;
+  w.innerHTML=`<div class="fplate"><div class="fd" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" style="height:${FH}px"><div class="ft"></div><div class="fc${o.red?' red':''}"></div></div><div class="fsc" style="height:${FH}px">${MARKS.map(([p,t])=>`<i style="bottom:${posY(p)}px">${t}</i>`).join('')}</div></div>`;
   host.appendChild(w);
   const f=w.querySelector('.fd'),cap=f.querySelector('.fc');f.setAttribute('aria-label',o.aria);
   let v=o.value;const ckey=U.id+':'+o.aria;
@@ -76,12 +80,12 @@ function buildStrips(){
   for(let i=0;i<n;i++){const u=ds[i];
     if(!u){stripsEl.insertAdjacentHTML('beforeend',`<div class="strip blankstrip" aria-hidden="true"><div class="scr">Ch ${i+1}</div></div>`);continue}
     const s=document.createElement('div');s.className='strip';s.dataset.ch=u.id;
-    s.innerHTML=`<div class="scr"></div><div class="eq"></div><div class="ms"><button class="mbtn m" data-m="${u.id}">M</button><button class="mbtn s" data-so="${u.id}">S</button></div><div class="fm"></div>`;
+    s.innerHTML=`<div class="scr"></div><div class="eq"></div><div class="ms"><button class="sqb s" data-so="${u.id}"><span>Solo</span></button><button class="sqb m" data-m="${u.id}"><span>Cut</span></button></div><div class="fm"></div>`;
     s.querySelector('.scr').textContent=u.label;
     s.querySelector('[data-m]').setAttribute('aria-label','Mute '+u.label);s.querySelector('[data-so]').setAttribute('aria-label','Solo '+u.label);
     stripsEl.appendChild(s);
     const eq=s.querySelector('.eq');
-    [['hf','HF','hf'],['mf','MF','mf'],['mff','MF freq','mf'],['lf','LF','lf'],['snd','Aux 1','sn'],['a2','Aux 2','sn2'],['pan','Pan','pn']].forEach(([k,lab,cls])=>sk.push({
+    [['hf','HF','hf'],['mf','MF','mf'],['mff','MF freq','mf'],['lf','LF','lf'],['snd','Aux 1','ax'],['a2','Aux 2','ax'],['pan','Pan','pnb']].forEach(([k,lab,cls])=>sk.push({
       k:R.knob(eq,{label:lab,cls,aria:u.label+' '+lab,value:ch(u.id)[k],def:CH[k],size:30,
         fmt:k==='mff'?v=>Math.round(300*2**(v/100*4.4))+' Hz':k==='pan'?v=>v===50?'C':v<50?'L'+(50-v)*2:'R'+(v-50)*2:(k==='snd'||k==='a2')?v=>v+'%':v=>(db(v)>0?'+':'')+db(v).toFixed(1)+' dB',
         onInput:v=>{ch(u.id)[k]=v;apply()}}),f:()=>ch(u.id)[k]}));
@@ -100,7 +104,7 @@ U.mount=host=>{
     </div>
   </div><div class="ear"></div>`;
   stripsEl=host.querySelector('.strips');
-  [['ret1','Aux 1 return','sn'],['ret2','Aux 2 return','sn2']].forEach(([k,lab,cls])=>mk.push({k:R.knob(host.querySelector('.eq.one'),{label:lab,cls,aria:lab,value:S()[k],def:70,size:36,fmt:v=>v+'%',onInput:v=>{S()[k]=v;apply()}}),f:()=>S()[k]}));
+  [['ret1','Aux 1 return','ax'],['ret2','Aux 2 return','ax']].forEach(([k,lab,cls])=>mk.push({k:R.knob(host.querySelector('.eq.one'),{label:lab,cls,aria:lab,value:S()[k],def:70,size:36,fmt:v=>v+'%',onInput:v=>{S()[k]=v;apply()}}),f:()=>S()[k]}));
   const fm=host.querySelector('.mstrip .fm');
   mk.push({k:fader(fm,{aria:'Master fader',red:true,value:S().mfad,onInput:v=>{S().mfad=v;apply()}}),f:()=>S().mfad});
   fm.insertAdjacentHTML('beforeend',meterHTML(16)+meterHTML(16));

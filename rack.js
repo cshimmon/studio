@@ -299,16 +299,16 @@ function wireRack(){
   limEl=document.createElement('section');limEl.className='unit lim u1';limEl.id='limiter';
   limEl.innerHTML=`<div class="ear"></div><div class="face limface">
     <div class="brand"><b>SHIMMONICS</b><small>ML-2 Master limiter</small></div>
-    <div class="lmeter"><span>Gain reduction</span><div class="lmt gr">${'<i></i>'.repeat(14)}</div></div>
+    <div class="lmeter lwin"><span>Gain reduction</span><div class="lmt gr">${'<i></i>'.repeat(14)}</div></div>
     <div class="lk"></div>
     <button class="lon" aria-pressed="true" aria-label="Limiter on"><i></i>Limit</button>
-    <div class="lmeter"><span>Output</span><div class="lmt" data-ch="L">${'<i></i>'.repeat(14)}</div><div class="lmt" data-ch="R">${'<i></i>'.repeat(14)}</div></div>
+    <div class="lmeter lwin"><span>Output</span><div class="lmt" data-ch="L">${'<i></i>'.repeat(14)}</div><div class="lmt" data-ch="R">${'<i></i>'.repeat(14)}</div></div>
     <span class="lclip" title="Lights if the output gets close to clipping">Clip</span>
   </div><div class="ear"></div>`;
   rackEl.append(blankEl,limEl,pcEl);
   const lk=limEl.querySelector('.lk');
-  R.knob(lk,{label:'Ceiling',aria:'Limiter ceiling',value:R.limS.ceil,def:60,size:34,fmt:v=>limDb(v).toFixed(1)+' dB',onInput:v=>{R.limS.ceil=v;R.limApply()}});
-  R.knob(lk,{label:'Release',aria:'Limiter release',value:R.limS.rel,def:35,size:34,fmt:v=>Math.round((0.05+v/100*0.6)*1000)+' ms',onInput:v=>{R.limS.rel=v;R.limApply()}});
+  R.knob(lk,{label:'Ceiling',aria:'Limiter ceiling',value:R.limS.ceil,def:60,size:44,fmt:v=>limDb(v).toFixed(1)+' dB',onInput:v=>{R.limS.ceil=v;R.limApply()}});
+  R.knob(lk,{label:'Release',aria:'Limiter release',value:R.limS.rel,def:35,size:44,fmt:v=>Math.round((0.05+v/100*0.6)*1000)+' ms',onInput:v=>{R.limS.rel=v;R.limApply()}});
   const lb=limEl.querySelector('.lon');lb.setAttribute('aria-pressed',!!R.limS.on);
   lb.addEventListener('click',()=>{R.limS.on=R.limS.on?0:1;lb.setAttribute('aria-pressed',!!R.limS.on);R.limApply();R.save()});
   const seg=(el,n)=>[...el.querySelectorAll('i')].forEach((s,i)=>s.classList.toggle('on',i<n));

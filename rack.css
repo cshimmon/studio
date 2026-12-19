@@ -672,3 +672,107 @@ html.mob .utabs .hint{white-space:nowrap}
 .lclip.on{background:#ff3b30;color:#fff;box-shadow:0 0 10px #ff3b30}
 .rack.dead .limface::after{content:"";position:absolute;inset:0;background:#000c;pointer-events:none}
 .limface{position:relative}
+
+/* ML-2: brushed aluminium 1U */
+.limface{min-height:104px;gap:28px;padding:12px 26px;color:#1d1f22;--kc:#18191c;--kd:#e8eaee;--ring:#00000030;
+  background:
+    linear-gradient(180deg,#ffffff55,#ffffff00 18%,#00000000 82%,#0000002e),
+    repeating-linear-gradient(0deg,#00000008 0 1px,#ffffff0d 1px 2px,#0000000a 2px 3px),
+    linear-gradient(90deg,#a9adb3,#d9dce0 22%,#bfc3c8 48%,#e2e4e7 70%,#aeb2b7);
+  box-shadow:inset 0 1px 0 #ffffffb0,inset 0 -2px 0 #0000004d}
+.limface .brand b{font-size:24px;letter-spacing:.04em;color:#17181b;text-shadow:0 1px 0 #ffffff80}
+.limface .brand small{font-size:13px;color:#3a3d42;opacity:1}
+.limface .pwr{display:none}
+.lwin{padding:8px 10px 9px;border-radius:5px;background:#0b0c0e;box-shadow:inset 0 2px 5px #000,0 1px 0 #ffffff90;color:#8e9198}
+.lmt{gap:3px}
+.lmt i{width:12px;height:11px;border-radius:2px}
+.lmt+.lmt{margin-top:3px}
+.lk{gap:22px}
+.lk .kw span{color:#26282c;font-weight:700}
+.lon{min-height:44px;padding:0 16px;border:1px solid #6d7177;background:linear-gradient(#f2f3f5,#c9ccd1);color:#1d1f22;box-shadow:0 2px 0 #00000040}
+.lon[aria-pressed=true]{background:linear-gradient(#ffb173,#ff8a3d);border-color:#c45f1d;color:#2a1305}
+.lon[aria-pressed=true] i{background:#fff3e6;box-shadow:0 0 8px #fff}
+.lclip{padding:7px 12px;font-size:14px;background:#4a1712;color:#a4655d;box-shadow:inset 0 1px 3px #000a}
+/* desk EQ: colour-coded caps (HF red, MF green, LF blue) with a white pointer and a tick ring */
+.t-mix .kw.hf{--kc:radial-gradient(circle at 50% 42%,#e2463f,#a3161b 70%,#6d0c10)}
+.t-mix .kw.mf{--kc:radial-gradient(circle at 50% 42%,#3fbf6c,#167a3c 70%,#0b4d24)}
+.t-mix .kw.lf{--kc:radial-gradient(circle at 50% 42%,#4f8ef0,#1a4fae 70%,#0d2f6e)}
+.t-mix .kw.hf,.t-mix .kw.mf,.t-mix .kw.lf{--kd:#fff}
+.t-mix .kw.hf .knob,.t-mix .kw.mf .knob,.t-mix .kw.lf .knob{
+  padding:5px;
+  background:conic-gradient(from 135deg,#151922 0 90deg,#0000 90deg),
+             repeating-conic-gradient(from -136deg,#d9dce2 0 2deg,#0000 2deg 27deg)}
+.t-mix .kw.hf .cap,.t-mix .kw.mf .cap,.t-mix .kw.lf .cap{background:radial-gradient(circle at 38% 28%,#ffffff8c,#0000 42%),var(--kc);box-shadow:0 3px 4px #000a,inset 0 0 0 2px #0006,inset 0 -2px 3px #0005}
+.t-mix .kw.hf .cap::after,.t-mix .kw.mf .cap::after,.t-mix .kw.lf .cap::after{width:2.5px;top:5%;height:38%;box-shadow:0 0 2px #0008}
+/* EQ caps: flat colour, same cap size as the aux knobs, ticks sit outside */
+.t-mix .kw.hf{--kc:#c8282b}.t-mix .kw.mf{--kc:#1e8a47}.t-mix .kw.lf{--kc:#2360c4}
+.t-mix .kw.hf .knob,.t-mix .kw.mf .knob,.t-mix .kw.lf .knob{width:38px;height:38px;padding:6px}
+.t-mix .kw.hf .cap,.t-mix .kw.mf .cap,.t-mix .kw.lf .cap{background:var(--kc);box-shadow:0 2px 3px #0008}
+.t-mix .kw.hf .knob,.t-mix .kw.mf .knob,.t-mix .kw.lf .knob{width:43px;height:43px;padding:6px}
+.t-mix .eq .kw.hf .knob,.t-mix .eq .kw.mf .knob,.t-mix .eq .kw.lf .knob{width:43px!important;height:43px!important;padding:6px!important}
+/* EQ caps: colours matched to Craig's examples, with a grey outer rim */
+.t-mix .kw.hf{--kc:#801818}.t-mix .kw.mf{--kc:#004018}.t-mix .kw.lf{--kc:#104070}
+.t-mix .kw.hf .cap,.t-mix .kw.mf .cap,.t-mix .kw.lf .cap{background:var(--kc);box-shadow:0 0 0 3px #8c9096,0 0 0 4px #3a3d42,0 3px 4px 3px #0009}
+
+/* desk restyle: dark grey channel plates, grey aux knobs, console faders, square Solo and Cut */
+.t-mix .strips{background:#25282d}
+.t-mix .strip{background:linear-gradient(90deg,#2d3035,#2a2d32 50%,#272a2f);border-right:1px solid #3c3e44;box-shadow:inset 1px 0 0 #ffffff0a}
+.t-mix .blankstrip{background:#25282d}
+.t-mix .mstrip{background:#2a2d32}
+.t-mix .kw.ax{--kc:#6e6f72;--kd:#fff}
+.t-mix .eq .kw.ax .knob,.t-mix .eq.one .kw.ax .knob{width:43px!important;height:43px!important;padding:6px!important;
+  background:conic-gradient(from 135deg,#2a2d32 0 90deg,#0000 90deg),repeating-conic-gradient(from -136deg,#d9dce2 0 2deg,#0000 2deg 27deg)}
+.t-mix .kw.ax .cap{background:var(--kc);box-shadow:0 0 0 3px #3a3b3e,0 0 0 4px #1c1d20,0 3px 4px 3px #0009}
+.t-mix .kw.ax .cap::after{width:2.5px;top:5%;height:38%}
+/* faders */
+.fplate{display:flex;gap:2px;padding:4px 4px 4px 6px;border-radius:4px;background:linear-gradient(90deg,#8a8b8d,#949597 50%,#8a8b8d);box-shadow:inset 0 1px 0 #ffffff55,0 1px 2px #000a}
+.t-mix .fd{width:34px}
+.t-mix .ft{width:5px;margin-left:-2.5px;background:#0a0a0a;box-shadow:inset 0 1px 2px #000,0 1px 0 #ffffff40}
+.t-mix .fsc{width:20px}
+.t-mix .fsc i{left:0;right:auto;color:#1d1e20;font-weight:700;font-size:11px}
+.t-mix .fsc i::after{left:auto;right:calc(100% + 1px);background:#2a2b2d}
+.t-mix .fc{left:1px;right:1px;height:26px;border-radius:2px;
+  background:repeating-linear-gradient(180deg,#0000 0 3px,#0000002e 3px 4px),linear-gradient(90deg,#6a6b6d,#9c9b99 30%,#a9a8a6 55%,#7d7e80);
+  box-shadow:0 3px 4px #000a,inset 0 1px 0 #ffffff80,inset 0 -1px 0 #00000080}
+.t-mix .fc::after{left:2px;right:2px;top:12px;height:2px;background:#f4f4f4}
+.t-mix .fc.red{background:repeating-linear-gradient(180deg,#0000 0 3px,#0000002e 3px 4px),linear-gradient(90deg,#8c2a22,#d0483c 40%,#e05a4c 60%,#9a2e25)}
+/* square Solo and Cut */
+.t-mix .ms{flex-direction:column;gap:6px}
+.sqb{width:46px;height:40px;padding:4px;border-radius:3px;border:0;background:linear-gradient(#a3a4a7,#8b8c8f);box-shadow:inset 0 1px 0 #ffffff70,inset 0 -1px 0 #0006,0 2px 2px #000a;cursor:pointer}
+.sqb span{display:grid;place-items:center;width:100%;height:100%;border-radius:2px;background:linear-gradient(#b9b8b6,#a8a7a5);box-shadow:inset 0 1px 2px #0006;font:800 11px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#2a2b2d}
+.sqb.m span{color:#8a2a24}
+.sqb.s[aria-pressed=true] span{background:linear-gradient(#fff6c8,#ffe27a);color:#3a2f00;box-shadow:inset 0 1px 2px #0004,0 0 12px #ffe27a}
+.sqb.m[aria-pressed=true] span{background:linear-gradient(#ff8a7d,#ff4b3a);color:#fff;box-shadow:inset 0 1px 2px #0004,0 0 12px #ff4b3a}
+.sqb:active{transform:translateY(1px)}
+.t-mix .fsc i::after{display:none}
+.t-mix .ft{background:repeating-linear-gradient(180deg,#0a0a0a 0 100%)}
+
+/* Solo and Cut: smaller, side by side */
+.t-mix .ms{flex-direction:row;gap:5px}
+.sqb{width:38px;height:30px;padding:3px}
+.sqb span{font-size:10px;letter-spacing:.04em}
+/* Pan: blue cap with grey rim and tick ring, same size as the others */
+.t-mix .kw.pnb{--kc:#325b85;--kd:#fff}
+.t-mix .eq .kw.pnb .knob{width:43px!important;height:43px!important;padding:6px!important;
+  background:conic-gradient(from 135deg,#2a2d32 0 90deg,#0000 90deg),repeating-conic-gradient(from -136deg,#d9dce2 0 2deg,#0000 2deg 27deg)}
+.t-mix .kw.pnb .cap{background:var(--kc);box-shadow:0 0 0 3px #8c9096,0 0 0 4px #3a3d42,0 3px 4px 3px #0009}
+.t-mix .kw.pnb .cap::after{width:2.5px;top:5%;height:38%}
+/* longer faders with a banded grey cap */
+.t-mix .fc{height:30px;left:0;right:0;border-radius:2px;
+  background:linear-gradient(180deg,#9b9a98 0 8%,#7a7977 8% 14%,#949391 14% 26%,#7d7c7a 26% 32%,#8b8a88 32% 42%,#abaaa8 42% 52%,#838280 52% 60%,#a6a5a3 60% 70%,#333 70% 75%,#9e9d9b 75% 86%,#acaba9 86% 94%,#7d7c7a 94%);
+  box-shadow:0 3px 5px #000a,inset 1px 0 0 #ffffff30,inset -1px 0 0 #0005}
+.t-mix .fc::after{display:none}
+.t-mix .fc.red{background:linear-gradient(180deg,#d65a4e 0 8%,#9a2e25 8% 14%,#c94a3f 14% 26%,#a5352b 26% 32%,#bf463b 32% 42%,#e06a5d 42% 52%,#a83a30 52% 60%,#d8604f 60% 70%,#3a0d09 70% 75%,#cf5546 75% 86%,#e06a5d 86% 94%,#a5352b 94%)}
+.t-mix .fd{width:36px}
+.t-mix .fsc i{font-size:12px}
+
+/* taller, narrower fader cap */
+.t-mix .fd{width:34px}
+.t-mix .fc{height:46px;left:6px;right:6px;border-radius:3px}
+/* pan sits centred on its own row */
+.t-mix .eq .kw.pnb{grid-column:1/-1;justify-self:center}
+/* fader cap: the parking line sits exactly in the middle, level with the scale mark */
+.t-mix .fc{background:linear-gradient(180deg,#9b9a98 0 8%,#7a7977 8% 14%,#949391 14% 26%,#7d7c7a 26% 32%,#a6a5a3 32% 44%,#8f8e8c 44% 47%,#8f8e8c 53% 56%,#a6a5a3 56% 68%,#7d7c7a 68% 74%,#9e9d9b 74% 86%,#acaba9 86% 94%,#7d7c7a 94%)}
+.t-mix .fc.red{background:linear-gradient(180deg,#d65a4e 0 8%,#9a2e25 8% 14%,#c94a3f 14% 26%,#a5352b 26% 32%,#d8604f 32% 44%,#b8443a 44% 47%,#b8443a 53% 56%,#d8604f 56% 68%,#a5352b 68% 74%,#cf5546 74% 86%,#e06a5d 86% 94%,#a5352b 94%)}
+.t-mix .fc::after{display:block!important;content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:#1a1a1a;box-shadow:0 1px 0 #ffffff55}
+.t-mix .fc.red::after{background:#fff;box-shadow:0 0 2px #0008}
