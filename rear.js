@@ -10,6 +10,7 @@ let stage,rackEl,rearEl,svg,showing=false,busy=false,ro=null;
 const sk=(kind,id,name,label)=>`<span class="sk ${kind}" data-s="${id}:${name}"><i></i><small>${label}</small></span>`;
 const grp=(title,inner,cls='')=>`<div class="rsec ${cls}">${title?`<h5>${title}</h5>`:''}<div class="rrow">${inner}</div></div>`;
 const iec=u=>grp('',sk('iec',u.id,'pwr','AC in')+'<span class="fuse">Fuse T1A</span>','riec');
+const fanEl=()=>`<div class="rfan"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g class="blades">${Array.from({length:7},(_,i)=>`<path transform="rotate(${(i*360/7).toFixed(1)})" d="M0-9C10-14 22-26 20-40C12-42 4-38 0-30C-3-22-4-14 0-9z"/>`).join('')}</g><circle r="10" class="hub"/><circle r="4" class="hubc"/></svg><i class="guard"></i></div>`;
 const sticker=u=>`<div class="rlabel"><b>${u.meta.name}</b><small>${u.meta.sub}</small><small>Serial SR-${(u.id.length*7919+u.id.charCodeAt(0)*31+(+u.id.split('-').pop()||0)*104729).toString().slice(-6)}</small></div>`;
 const REAR={
   drum:u=>iec(u)+grp('MIDI',sk('din nc',u.id,'mi','In')+sk('din nc',u.id,'mo','Out'))+grp('Individual outs',['BD','SD','Toms','Hats'].map((l,i)=>sk('jk nc',u.id,'io'+i,l)).join(''))+grp('Mix',sk('jk on',u.id,'out','Out'))+sticker(u),
@@ -19,6 +20,7 @@ const REAR={
   pcf:u=>iec(u)+grp('Inputs',sk('jk',u.id,'inL','L')+sk('jk',u.id,'inR','R'))+grp('Outputs',sk('jk',u.id,'outL','L')+sk('jk',u.id,'outR','R'))+grp('',sk('jk nc',u.id,'clk','Clock in'))+sticker(u),
   grit:u=>iec(u)+grp('',sk('jk',u.id,'in','Input'))+grp('',sk('jk',u.id,'out','Output'))+grp('',sk('jk nc',u.id,'exp','Expression'))+sticker(u),
   spectra:u=>iec(u)+grp('Inputs',sk('jk',u.id,'inL','L')+sk('jk',u.id,'inR','R'))+grp('',sk('jk nc',u.id,'thru','Thru'))+sticker(u),
+  tube:u=>iec(u)+grp('Inputs',sk('xlr',u.id,'inL','L')+sk('xlr',u.id,'inR','R'))+grp('Outputs',sk('xlr',u.id,'outL','L')+sk('xlr',u.id,'outR','R'))+`<div class="rvent" data-vent="${u.id}" aria-label="Vent slots with the valves glowing behind"><div class="rslots"><div class="rvglass"></div><div class="rgrill"></div></div><small>Valve ventilation</small></div><div class="rhot" role="img" aria-label="Caution: hot surface"><i class="tri" aria-hidden="true"><em>!</em></i><b>Caution</b><span>Hot surface</span><small>Valves run hot. Do not touch.</small></div>`+grp('Sidechain',sk('jk nc',u.id,'sc','Key in')+sk('jk nc',u.id,'link','Link'))+sticker(u),
   delay:u=>iec(u)+grp('Inputs',sk('jk',u.id,'inL','L / mono')+sk('jk',u.id,'inR','R'))+grp('Outputs',sk('jk',u.id,'outL','L')+sk('jk',u.id,'outR','R'))+grp('',sk('jk nc',u.id,'fs','Footswitch'))+sticker(u),
   comp:u=>iec(u)+grp('Inputs',sk('jk',u.id,'inL','L')+sk('jk',u.id,'inR','R'))+grp('Outputs',sk('jk',u.id,'outL','L')+sk('jk',u.id,'outR','R'))+grp('Sidechain',sk('jk nc',u.id,'sc','Key in'))+sticker(u),
   mixer:u=>{
@@ -90,12 +92,13 @@ function build(){
       <div class="rlabel"><b>SHIMMONICS</b><small>ML-2 Master limiter</small></div></div><div class="ear"></div></div>`;
     if(el.classList.contains('pc'))return`<div class="rrowu" ${st}><div class="ear"></div><div class="rface pcr">
       ${grp('Mains in',sk('iec mains','pc','mains','230 V ~'))}
+      <div class="rsec rfans" aria-label="Two cooling fans"><h5>Cooling</h5><div class="rrow">${fanEl()}${fanEl()}</div></div>
       ${grp('Switched outlets',Array.from({length:8},(_,i)=>sk('outlet','pc','o'+(i+1),String(i+1))).join(''),'routs')}
       <div class="rlabel"><b>SHIMMONICS</b><small>PC-8 Power conditioner</small><small>13 A max</small></div></div><div class="ear"></div></div>`;
     const u=R.byId(el.id);if(!u)return'';
     return`<div class="rrowu r-${u.type}${u.meta.u===1?' u1':''}${R.min[u.id]?' compact':''}" ${st}><div class="ear"></div><div class="rface">${REAR[u.meta.kind](u)}</div><div class="ear"></div></div>`;
   }).join('')+'<svg class="cables" aria-hidden="true"></svg>';
-  svg=rearEl.querySelector('svg');
+  svg=rearEl.querySelector('svg.cables');
   if(!busy)draw();
 }
 function pos(key){

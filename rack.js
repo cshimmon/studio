@@ -272,7 +272,7 @@ function plates(){
   blankEl.innerHTML=PLATES.slice(0,n).map((c,i)=>`<div class="plate ${c}">${c.includes('vent')?'<span class="vt"></span>':''}${i===0&&!R.order.length?'<span class="tx">Drag gear from the shelf into the rack</span>':''}</div>`).join('');
 }
 function paintMains(){
-  rackEl.classList.toggle('dead',!R.mains);
+  rackEl.classList.toggle('dead',!R.mains);document.documentElement.classList.toggle('mainsdead',!R.mains);
   pcEl.querySelector('.rocker').setAttribute('aria-checked',R.mains);
   const v=pcEl.querySelector('.volt');
   if(!R.mains)v.textContent='---';else if(v.textContent==='---')v.textContent='240';
@@ -299,27 +299,32 @@ function wireRack(){
   limEl=document.createElement('section');limEl.className='unit lim u1';limEl.id='limiter';
   limEl.innerHTML=`<div class="ear"></div><div class="face limface">
     <div class="brand"><b>SHIMMONICS</b><small>ML-2 Master limiter</small></div>
-    <div class="lmeter lwin"><span>Gain reduction</span><div class="lmt gr">${'<i></i>'.repeat(14)}</div></div>
+    <div class="lmeter lwin"><span>Gain reduction <b class="lgr">0.0 dB</b></span><div class="lmt gr">${'<i></i>'.repeat(14)}</div><div class="lsc gr">${[14,12,10,8,6,4,2,0].map(v=>`<em>${v}</em>`).join('')}</div></div>
     <div class="lk"></div>
     <button class="lon" aria-pressed="true" aria-label="Limiter on"><i></i>Limit</button>
-    <div class="lmeter lwin"><span>Output</span><div class="lmt" data-ch="L">${'<i></i>'.repeat(14)}</div><div class="lmt" data-ch="R">${'<i></i>'.repeat(14)}</div></div>
+    <div class="lmeter lwin"><span>Output <b class="lpk">-inf dB</b></span><div class="lmt" data-ch="L">${'<i></i>'.repeat(14)}</div><div class="lmt" data-ch="R">${'<i></i>'.repeat(14)}</div><div class="lsc">${[-42,-36,-30,-24,-18,-12,-6,0].map(v=>`<em>${v}</em>`).join('')}</div></div>
     <span class="lclip" title="Lights if the output gets close to clipping">Clip</span>
   </div><div class="ear"></div>`;
   rackEl.append(blankEl,limEl,pcEl);
   const lk=limEl.querySelector('.lk');
-  R.knob(lk,{label:'Ceiling',aria:'Limiter ceiling',value:R.limS.ceil,def:60,size:44,fmt:v=>limDb(v).toFixed(1)+' dB',onInput:v=>{R.limS.ceil=v;R.limApply()}});
-  R.knob(lk,{label:'Release',aria:'Limiter release',value:R.limS.rel,def:35,size:44,fmt:v=>Math.round((0.05+v/100*0.6)*1000)+' ms',onInput:v=>{R.limS.rel=v;R.limApply()}});
+  const cf=v=>limDb(v).toFixed(1)+' dB',rf=v=>Math.round((0.05+v/100*0.6)*1000)+' ms';
+  const kc=R.knob(lk,{label:'Ceiling',aria:'Limiter ceiling',value:R.limS.ceil,def:60,size:44,fmt:cf,onInput:v=>{R.limS.ceil=v;R.limApply();cv.textContent=cf(v)}});
+  const kr=R.knob(lk,{label:'Release',aria:'Limiter release',value:R.limS.rel,def:35,size:44,fmt:rf,onInput:v=>{R.limS.rel=v;R.limApply();rv.textContent=rf(v)}});
+  kc.el.insertAdjacentHTML('beforeend',`<b class="lval">${cf(R.limS.ceil)}</b>`);kr.el.insertAdjacentHTML('beforeend',`<b class="lval">${rf(R.limS.rel)}</b>`);
+  const cv=kc.el.querySelector('.lval'),rv=kr.el.querySelector('.lval');
   const lb=limEl.querySelector('.lon');lb.setAttribute('aria-pressed',!!R.limS.on);
   lb.addEventListener('click',()=>{R.limS.on=R.limS.on?0:1;lb.setAttribute('aria-pressed',!!R.limS.on);R.limApply();R.save()});
   const seg=(el,n)=>[...el.querySelectorAll('i')].forEach((s,i)=>s.classList.toggle('on',i<n));
   const gr=limEl.querySelector('.gr'),mL=limEl.querySelector('[data-ch=L]'),mR=limEl.querySelector('[data-ch=R]'),cl=limEl.querySelector('.lclip');
-  const lv={g:0,l:0,r:0};let clipT=0,idle=0;
+  const lv={g:0,l:0,r:0};let clipT=0,idle=0,hold=0;const grT=limEl.querySelector('.lgr'),pkT=limEl.querySelector('.lpk');
   (function lim(){requestAnimationFrame(lim);
     if(!R.playing){if(idle>90)return;idle++}else idle=0;
     const on=!!R.limComp&&R.mains,toS=p=>p<=0?0:Math.max(0,Math.min(14,(20*Math.log10(p)+42)/42*14));
     const g=on?Math.min(14,-R.limComp.reduction):0,l=on?toS(R.peak(R.outL)):0,r=on?toS(R.peak(R.outR)):0;
     lv.g=Math.max(g,lv.g-0.4);lv.l=Math.max(l,lv.l-0.5);lv.r=Math.max(r,lv.r-0.5);
     seg(gr,Math.round(lv.g));seg(mL,Math.round(lv.l));seg(mR,Math.round(lv.r));
+    const pk=on?Math.max(R.peak(R.outL),R.peak(R.outR)):0;hold=Math.max(pk,hold*0.985);
+    grT.textContent=(on?g:0).toFixed(1)+' dB';pkT.textContent=hold>0.0005?(20*Math.log10(hold)).toFixed(1)+' dB':'-inf dB';
     if(on&&(R.peak(R.outL)>0.95||R.peak(R.outR)>0.95))clipT=performance.now();cl.classList.toggle('on',performance.now()-clipT<300);
   })();
   pcEl.querySelector('.rocker').addEventListener('click',()=>R.setMains(!R.mains));
@@ -345,6 +350,7 @@ function wireRack(){
 function mini(m){
   const steps=`<span class="mrow">${Array.from({length:16},(_,i)=>`<i${i%4===0?' class="h"':''}></i>`).join('')}</span>`;
   if(['delay','reverb','pcf','grit','spectra'].includes(m.kind))return`<div class="mini u1" style="background:${m.face};--h:${m.hot}"><b>${m.name}</b><span class="mlcd"></span><span class="mk">${'<i></i>'.repeat(5)}</span></div>`;
+  if(m.kind==='tube')return`<div class="mini mtube" style="background:${m.face};--h:${m.hot}"><b>${m.name}</b><span class="mtrow"><span class="mvu"></span><span class="mvalve"><i></i><i></i></span></span><span class="mk">${'<i></i>'.repeat(6)}</span></div>`;
   if(m.kind==='comp')return`<div class="mini mcomp" style="background:${m.face};--h:${m.hot}"><b>${m.name}</b><span class="mvu"></span><span class="mk">${'<i></i>'.repeat(5)}</span></div>`;
   const body=m.kind==='mixer'?`<span class="mfad">${[30,55,40,65,50,35,60].map(y=>`<i style="--y:${y}%"></i>`).join('')}</span>`
     :m.kind==='synth'?`<span class="mk">${'<i></i>'.repeat(7)}</span><span class="mkeys">${'<i></i>'.repeat(14)}</span>`
